@@ -283,12 +283,33 @@ Görev: Kelimenin kökünü (sözlük biçimini) bul. Hem kökün genel anlamın
 Sadece şu JSON'u döndür, başka hiçbir şey yazma:
 {"lemma":"kök","phonetic":"IPA","form":"çekim açıklaması (Türkçe, kısa) ya da kelime zaten kökse boş","root_tr":"kökün genel Türkçe anlamları (kısa, virgülle)","tr":"bu cümledeki Türkçe anlamı (kısa)","en":"kısa İngilizce tanım","examples":[{"en":"","tr":""},{"en":"","tr":""}]}`;
 function parseJSON(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('Yanıt okunamadı');return JSON.parse(m[0])}
+function claudeErr(status,type,msg){
+  const m=msg||'';
+  if(status===401)return 'Anahtar geçersiz. Console’dan “sk-ant-api…” ile başlayan anahtarı eksiksiz yapıştırdığından emin ol';
+  if(/credit balance/i.test(m))return 'Anthropic hesabında kredi yok. console.anthropic.com → Billing’den kredi yüklemen gerekiyor';
+  if(status===403)return 'Bu anahtarın izni yok ('+m+')';
+  if(status===429)return 'Çok hızlı istek ya da limit doldu, biraz sonra dene';
+  if(status===529||status>=500)return 'Claude şu an yoğun, biraz sonra dene';
+  return 'Claude '+status+(m?': '+m:'');
+}
 async function viaClaude(word,ctx){
-  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
-    'content-type':'application/json','x-api-key':cfg.claudeKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-    body:JSON.stringify({model:cfg.claudeModel||'claude-haiku-5-5',max_tokens:700,messages:[{role:'user',content:PROMPT(word,ctx)}]})});
-  if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}throw new Error('Claude '+r.status+(m?': '+m:''))}
-  const j=await r.json();return parseJSON(j.content.filter(c=>c.type==='text').map(c=>c.text).join(''));
+  const key=(cfg.claudeKey||'').replace(/[\s"'“”]/g,'');
+  if(!key)throw new Error('Claude anahtarı girilmemiş');
+  if(/^sk-ant-oat/.test(key))throw new Error('Bu bir Claude abonelik (OAuth) tokenı; burada çalışmaz. console.anthropic.com → API Keys’ten “sk-ant-api…” anahtarı oluştur');
+  const models=[...new Set([cfg.claudeModel||'claude-haiku-5-5','claude-haiku-5-5','claude-haiku-4-5'])];
+  let last;
+  for(const model of models){
+    let r;
+    try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
+      'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model,max_tokens:700,messages:[{role:'user',content:PROMPT(word,ctx)}]})})}
+    catch(e){throw new Error('Claude’a bağlanılamadı (internet ya da tarayıcı engeli)')}
+    if(r.ok){const j=await r.json();return parseJSON(j.content.filter(c=>c.type==='text').map(c=>c.text).join(''))}
+    let er={};try{er=(await r.json()).error||{}}catch(e){}
+    last=claudeErr(r.status,er.type,er.message);
+    if(!(r.status===404||(r.status===400&&/model/i.test(er.message||''))))break; // sadece model bulunamazsa sıradakini dene
+  }
+  throw new Error(last);
 }
 async function viaGemini(word,ctx){
   const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.geminiModel)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`,
