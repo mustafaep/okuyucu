@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13161d" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Okuyucu">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Okuyucu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/*
+  Fikir: kitap kenarına not alan bir okurun fosforlu kalemi.
+  İmza: kelimeye basılı tutarken kalem kelimenin üstünden geçer; dolunca anlam açılır.
+  Renk: soğuk kâğıt beyazı, mürekkep laciverti, fosforlu sarı; gece: koyu arduvaz, sönük sarı.
+  Yazı: Literata okuma için, Figtree arayüz için.
+  Düzen: tek sütun okuma, kaydırınca kaybolan üst çubuk, alttan açılan kart.
+*/
+:root{
+  --paper:#f6f7f9;--ink:#1e2430;--mute:#69718a;--rule:#e2e5ec;--card:#ffffff;
+  --marker:#ffe066;--marker-soft:#fff3b8;--teal:#0b7a75;--teal-ink:#ffffff;
+  --fs:19px;--safe-t:env(safe-area-inset-top);--safe-b:env(safe-area-inset-bottom);
+}
+@media(prefers-color-scheme:dark){:root{
+  --paper:#13161d;--ink:#dde2ea;--mute:#8d95a8;--rule:#262b36;--card:#1b1f28;
+  --marker:#7a6418;--marker-soft:#3d3412;--teal:#3fb8b0;--teal-ink:#0d1a19}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px;border-radius:8px}
+
+/* üst çubuk */
+.top{position:fixed;inset:0 0 auto;z-index:20;padding:calc(8px + var(--safe-t)) max(4vw,12px) 8px;
+  background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--rule);transition:transform .25s ease}
+.top.hide{transform:translateY(-105%)}
+.top form{display:flex;gap:6px;max-width:760px;margin:0 auto;align-items:center}
+.url{flex:1;height:44px;border-radius:22px;border:1px solid var(--rule);background:var(--card);padding:0 16px;font-size:16px}
+.ib{width:44px;height:44px;border-radius:22px;border:0;background:transparent;display:grid;place-items:center;flex:none;position:relative}
+.ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib .n[hidden]{display:none}
+.ib .n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--marker);color:#1e2430;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.go{height:44px;border-radius:22px;border:0;background:var(--ink);color:var(--paper);padding:0 18px;font-weight:700;flex:none}
+.prog{position:fixed;top:0;left:0;height:3px;background:var(--teal);z-index:21;width:0;transition:width .3s}
+
+/* okuma */
+main{max-width:680px;margin:0 auto;padding:calc(84px + var(--safe-t)) max(6vw,20px) calc(120px + var(--safe-b))}
+.reader{font-family:Literata,Georgia,serif;font-size:var(--fs);line-height:1.78;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.reader h1{font-size:1.55em;line-height:1.15;font-weight:600;margin:.2em 0 .25em;text-wrap:balance}
+.reader h2{font-size:1.18em;font-weight:600;line-height:1.3;margin:1.6em 0 .4em}
+.reader p{margin:0 0 1.05em}
+.src{font:14px Figtree,sans-serif;color:var(--mute);margin-bottom:2em;overflow-wrap:anywhere}
+.w{border-radius:3px;padding:0 1px;margin:0 -1px;
+  background:linear-gradient(100deg,var(--marker) 0 100%) no-repeat 0 60%/0% 78%}
+.w.hold{background-size:100% 78%;transition:background-size .45s linear}
+.w.on{background-size:100% 78%}
+.w.sv{background-image:linear-gradient(var(--marker),var(--marker));background-size:100% 3px;background-position:0 92%}
+.w.sv.on,.w.sv.hold{background-size:100% 78%;background-position:0 60%}
+.nav{display:flex;gap:10px;margin-top:2.5em;font-family:Figtree,sans-serif}
+.nav button{flex:1;height:52px;border-radius:14px;border:1px solid var(--rule);background:var(--card);font-weight:600}
+.nav button.next{background:var(--ink);color:var(--paper);border:0}
+
+/* boş durum */
+.empty{padding-top:8vh}
+.empty h1{font:600 clamp(32px,8vw,46px)/1.05 Literata,serif;margin:0 0 14px;text-wrap:balance}
+.demo{font:20px/1.7 Literata,serif;margin:0 0 22px;color:var(--ink)}
+.demo span{background:linear-gradient(var(--marker),var(--marker)) no-repeat 0 60%/0% 78%;animation:sw 1.4s .6s ease-out forwards;border-radius:3px}
+@keyframes sw{to{background-size:100% 78%}}
+.empty p.m{color:var(--mute);margin:0 0 28px;max-width:46ch}
+.list{list-style:none;padding:0;margin:0}
+.list li{border-top:1px solid var(--rule)}
+.list button{width:100%;text-align:left;border:0;background:none;padding:14px 0;overflow-wrap:anywhere;color:var(--teal);font-size:15px}
+.err{color:var(--mute)}
+.err h1{font-size:30px}
+
+/* alt kart */
+.scrim{position:fixed;inset:0;z-index:29;background:rgba(10,12,18,.28);opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-radius:22px 22px 0 0;
+  box-shadow:0 -8px 40px rgba(10,12,18,.22);max-height:78vh;overflow:auto;overscroll-behavior:contain;
+  padding:10px max(6vw,20px) calc(20px + var(--safe-b));transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
+.sheet.on{transform:none}
+.sheet .in{max-width:680px;margin:0 auto}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--rule);margin:0 auto 14px}
+.hw{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.hw b{font:600 32px/1.1 Literata,serif}
+.hw i{font-style:normal;color:var(--mute)}
+.say{margin-left:auto;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--rule);background:none;font-size:14px}
+.form{color:var(--mute);margin:4px 0 14px;font-size:15px}
+.mean{font:600 20px/1.35 Figtree,sans-serif;margin:0 0 4px}
+.mean mark{background:var(--marker-soft);color:inherit;padding:0 3px;border-radius:3px}
+.root{margin:12px 0;padding:12px 14px;border-radius:14px;border:1px dashed var(--rule)}
+.root small,.lab{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.en{color:var(--mute);font-size:15px;margin:6px 0 0}
+.ex{margin:14px 0 0;padding-left:14px;border-left:3px solid var(--marker)}
+.ex p{margin:0;font:17px/1.55 Literata,serif}
+.ex p+p{font:14px/1.45 Figtree,sans-serif;color:var(--mute);margin-top:3px}
+.ex em{font-style:normal;background:var(--marker-soft);border-radius:3px;padding:0 2px}
+.acts{display:flex;gap:8px;margin-top:20px}
+.btn{height:48px;border-radius:14px;border:0;background:var(--teal);color:var(--teal-ink);font-weight:700;padding:0 18px;flex:1}
+.btn.q{background:none;border:1px solid var(--rule);color:var(--ink);flex:none}
+.note{font-size:14px;color:var(--mute);margin-top:12px}
+.sk{height:14px;border-radius:7px;background:var(--rule);margin:10px 0;animation:pl 1.2s ease-in-out infinite alternate}
+@keyframes pl{to{opacity:.45}}
+h3{font:700 20px Figtree,sans-serif;margin:0 0 6px}
+.f label{display:block;font-size:14px;color:var(--mute);margin:16px 0 6px}
+.f input,.f select{width:100%;height:46px;border-radius:12px;border:1px solid var(--rule);background:var(--paper);padding:0 12px;font-size:16px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
+.seg button{flex:1;height:44px;border:0;background:none;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}
+.sw{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
+.sw b{font:600 18px Literata,serif}
+.sw .x{border:0;background:none;color:var(--mute);height:36px;padding:0 6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row .btn{flex:1 1 140px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.demo span{background-size:100% 78%}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="top" id="top">
+  <form id="f">
+    <input class="url" id="url" type="url" inputmode="url" placeholder="Bölüm linkini yapıştır" autocomplete="off" enterkeyhint="go" aria-label="Link">
+    <button class="go">Aç</button>
+    <button class="ib" type="button" id="bWords" aria-label="Kelimelerim"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="n" id="cnt" hidden></span></button>
+    <button class="ib" type="button" id="bSet" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </form>
+</header>
+<main><div id="reader" class="reader"></div></main>
+<div class="scrim" id="scrim"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Kelime"><div class="in"><div class="grab"></div><div id="sc"></div></div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={get(k,d){try{const v=localStorage.getItem('okuyucu.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+          set(k,v){try{localStorage.setItem('okuyucu.'+k,JSON.stringify(v))}catch(e){}}};
+let words=st.get('words',[]),recent=st.get('recent',[]),cfg=Object.assign({ai:'free',claudeKey:'',claudeModel:'claude-haiku-5-5',geminiKey:'',geminiModel:'gemini-2.5-flash',fs:19},st.get('cfg',{}));
+const reader=$('#reader'),sheet=$('#sheet'),sc=$('#sc'),scrim=$('#scrim'),top=$('#top'),prog=$('#prog');
+try{const old=JSON.parse(localStorage.getItem('saved')||'[]');if(old.length&&!words.length){words=old.map(o=>({w:o.w,lemma:o.w,tr:o.tr,en:o.def,ex:o.ex||[],ctx:o.ctx||''}));st.set('words',words)}}catch(e){}
+document.documentElement.style.setProperty('--fs',cfg.fs+'px');
+try{navigator.storage?.persist?.()}catch(e){}
+const keyOf=w=>w.toLowerCase();
+const wset=()=>new Set(words.flatMap(x=>[keyOf(x.w),keyOf(x.lemma||x.w)]));
+function saveWords(){st.set('words',words);updCnt()}
+function updCnt(){const n=$('#cnt');n.hidden=!words.length;n.textContent=words.length}
+
+/* ---------- kaydırınca gizlenen çubuk ---------- */
+let lastY=0;
+addEventListener('scroll',()=>{
+  const y=scrollY;
+  if(document.activeElement!==$('#url')){
+    if(y>lastY+6&&y>90)top.classList.add('hide');
+    else if(y<lastY-6||y<90)top.classList.remove('hide');
+  }
+  lastY=y;
+},{passive:true});
+
+/* ---------- ana ekran ---------- */
+function home(){
+  reader.innerHTML=`<div class="empty"><h1>Oku, takıldığın kelimeye basılı tut.</h1>
+  <p class="demo">He was <span>cradling</span> a cup of coffee in his hands.</p>
+  <p class="m">Yukarıya bir bölüm ya da makale linki yapıştır. Basılı tuttuğun kelimenin kökü, bu cümledeki anlamı ve iki örnek cümle alttan açılır.</p>
+  ${recent.length?'<ul class="list">'+recent.map((u,i)=>`<li><button data-r="${i}">${esc(u.replace(/^https?:\/\//,''))}</button></li>`).join('')+'</ul>':''}</div>`;
+}
+reader.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)open(recent[b.dataset.r]);
+  const n=e.target.closest('[data-go]');if(n)open(n.dataset.go)});
+
+/* ---------- sayfa getirme ---------- */
+function mdToBlocks(md){
+  const out=[];
+  md.split(/\n\s*\n/).forEach(b=>{
+    let t=b.replace(/!\[[^\]]*\]\([^)]*\)/g,'').replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[*_`>]+/g,'').replace(/\s+/g,' ').trim();
+    if(!t||t.length<2||/^[-=|: ]+$/.test(t))return;
+    if(/^#{1,3}\s/.test(b.trim())){out.push({t:'h2',x:t.replace(/^#+\s*/,'')});return}
+    t=t.replace(/^[-*+]\s+/,'• ');
+    if(t.split(' ').length<4&&!/[.!?…\]"”]$/.test(t)&&out.length>3)return;
+    out.push({t:'p',x:t});
+  });
+  return out;
+}
+function htmlToBlocks(html){
+  const d=new DOMParser().parseFromString(html,'text/html');
+  d.querySelectorAll('script,style,nav,header,footer,aside,form,noscript,svg,figure,button').forEach(n=>n.remove());
+  const root=d.querySelector('article')||d.querySelector('.prose')||d.querySelector('main')||d.body;
+  const out=[];
+  root.querySelectorAll('h1,h2,h3,p,li,blockquote').forEach(n=>{
+    const x=n.textContent.replace(/\s+/g,' ').trim();if(x.length<3)return;
+    out.push({t:/^H/.test(n.tagName)?'h2':'p',x:(n.tagName=='LI'?'• ':'')+x});
+  });
+  return {title:(d.querySelector('title')?.textContent||'').trim(),blocks:out};
+}
+async function get(url,ms=15000){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.text()}
+  finally{clearTimeout(t)}
+}
+async function getPage(u){
+  const errs=[];let net=0;
+  const tries=[
+    ['doğrudan',async()=>htmlToBlocks(await get(u,12000))],
+    ['jina',async()=>{const t=await get('https://r.jina.ai/'+u,25000);return{title:(t.match(/^Title:\s*(.*)$/m)||[])[1]||'',blocks:mdToBlocks(t.split(/Markdown Content:\s*/)[1]||t)}}],
+    ['corsproxy',async()=>htmlToBlocks(await get('https://corsproxy.io/?url='+encodeURIComponent(u)))],
+    ['codetabs',async()=>htmlToBlocks(await get('https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)))]
+  ];
+  for(const [n,f] of tries){
+    try{const r=await f();if(r.blocks.length>2)return r;errs.push(n+': metin yok')}
+    catch(e){if(e instanceof TypeError)net++;errs.push(n+': '+(e.name==='AbortError'?'zaman aşımı':e.message))}
+  }
+  if(net===tries.length)throw new Error('İnternete bağlanılamadı. Bağlantını kontrol et; dosyayı uygulama içi bir önizlemede açtıysan Chrome ya da Safari’de aç.');
+  throw new Error('Bu sayfa alınamadı ('+errs.join(', ')+').');
+}
+function wrap(t){
+  const ss=wset();
+  return t.split(/([A-Za-zÀ-ÿ]+(?:['’-][A-Za-zÀ-ÿ]+)*)/).map((p,i)=>i%2?`<span class="w${ss.has(keyOf(p))?' sv':''}">${esc(p)}</span>`:esc(p)).join('');
+}
+function neighbour(u,d){
+  try{const x=new URL(u);const m=x.pathname.match(/^(.*?)(\d+)(\/?)$/);if(!m)return null;
+    const n=+m[2]+d;if(n<1)return null;x.pathname=m[1]+n+m[3];return x.href}catch(e){return null}
+}
+async function open(u){
+  u=(u||'').trim();if(!u)return;
+  if(!/^https?:\/\//i.test(u))u='https://'+u;
+  $('#url').value=u;$('#url').blur();closeSheet();
+  prog.style.width='55%';
+  reader.innerHTML='<div class="sk" style="width:70%;height:30px"></div>'+'<div class="sk"></div>'.repeat(8);
+  scrollTo(0,0);
+  try{
+    const {title,blocks}=await getPage(u);
+    const prev=neighbour(u,-1),next=neighbour(u,1);
+    const tn=title.toLowerCase().replace(/\W+/g,'');
+    for(let i=blocks.length-1;i>=0;i--)if(i<4&&blocks[i].x.toLowerCase().replace(/\W+/g,'')===tn)blocks.splice(i,1);
+    reader.innerHTML=(title?`<h1>${wrap(title)}</h1>`:'')+`<div class="src">${esc(new URL(u).host)}</div>`
+      +blocks.map(b=>`<${b.t}>${wrap(b.x)}</${b.t}>`).join('')
+      +(next?`<div class="nav">${prev?`<button data-go="${esc(prev)}">Önceki bölüm</button>`:''}<button class="next" data-go="${esc(next)}">Sonraki bölüm</button></div>`:'');
+    recent=[u,...recent.filter(x=>x!==u)].slice(0,6);st.set('recent',recent);st.set('last',u);
+  }catch(e){
+    reader.innerHTML=`<div class="empty err"><h1>Sayfa açılamadı</h1><p class="m">${esc(e.message)}</p></div>`;
+  }
+  prog.style.width='100%';setTimeout(()=>prog.style.width='0',350);
+}
+$('#f').addEventListener('submit',e=>{e.preventDefault();open($('#url').value)});
+
+/* ---------- basılı tutma ---------- */
+let timer=null,sx=0,sy=0,held=null,cur=null;
+reader.addEventListener('contextmenu',e=>{if(e.target.closest('.w'))e.preventDefault()});
+function cancelHold(){clearTimeout(timer);timer=null;if(held&&held!==cur)held.classList.remove('hold');held=null}
+reader.addEventListener('pointerdown',e=>{
+  const w=e.target.closest('.w');if(!w)return;
+  cancelHold();sx=e.clientX;sy=e.clientY;held=w;
+  requestAnimationFrame(()=>held===w&&w.classList.add('hold'));
+  timer=setTimeout(()=>{timer=null;held=null;w.classList.remove('hold');pick(w)},450);
+});
+['pointerup','pointercancel','pointerleave'].forEach(t=>reader.addEventListener(t,cancelHold));
+reader.addEventListener('pointermove',e=>{if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)cancelHold()});
+function sentenceOf(w){
+  const t=w.parentElement.textContent,word=w.textContent;
+  const parts=t.match(/[^.!?…]+[.!?…]*["”’]?/g)||[t];
+  return (parts.find(s=>new RegExp('(^|[^A-Za-z])'+word+'([^A-Za-z]|$)').test(s))||t).trim().slice(0,400);
+}
+function pick(w){
+  try{navigator.vibrate?.(12)}catch(e){}
+  cur?.classList.remove('on');cur=w;w.classList.add('on');
+  lookup(w.textContent,sentenceOf(w));
+}
+
+/* ---------- anlam ---------- */
+const PROMPT=(word,ctx)=>`Sen İngilizce öğrenen Türk bir okura yardım eden bir sözlüksün.
+Kelime: "${word}"
+Geçtiği cümle: "${ctx}"
+Görev: Kelimenin kökünü (sözlük biçimini) bul. Hem kökün genel anlamını hem de kelimenin bu cümledeki, bu çekimli halindeki anlamını Türkçe ver. Çekim/yapı bilgisini kısaca açıkla (ör. "cradle fiilinin -ing hali"). Kelimenin bu anlamıyla kullanıldığı, cümledekinden farklı, doğal 2 örnek cümle yaz ve Türkçelerini ver.
+Sadece şu JSON'u döndür, başka hiçbir şey yazma:
+{"lemma":"kök","phonetic":"IPA","form":"çekim açıklaması (Türkçe, kısa) ya da kelime zaten kökse boş","root_tr":"kökün genel Türkçe anlamları (kısa, virgülle)","tr":"bu cümledeki Türkçe anlamı (kısa)","en":"kısa İngilizce tanım","examples":[{"en":"","tr":""},{"en":"","tr":""}]}`;
+function parseJSON(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('Yanıt okunamadı');return JSON.parse(m[0])}
+async function viaClaude(word,ctx){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
+    'content-type':'application/json','x-api-key':cfg.claudeKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+    body:JSON.stringify({model:cfg.claudeModel||'claude-haiku-5-5',max_tokens:700,messages:[{role:'user',content:PROMPT(word,ctx)}]})});
+  if(!r.ok){let m='';try{m=(await r.json()).error?.message||''}catch(e){}throw new Error('Claude '+r.status+(m?': '+m:''))}
+  const j=await r.json();return parseJSON(j.content.filter(c=>c.type==='text').map(c=>c.text).join(''));
+}
+async function viaGemini(word,ctx){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.geminiModel)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`,
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:PROMPT(word,ctx)}]}],generationConfig:{responseMimeType:'application/json',temperature:.4}})});
+  if(!r.ok)throw new Error('Gemini '+r.status);
+  const j=await r.json();return parseJSON(j.candidates[0].content.parts.map(p=>p.text).join(''));
+}
+async function entry(t){try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(t));if(r.ok)return(await r.json())[0]}catch(e){}return null}
+const SUF=[[/ies$/,'y','çoğul / -s hali'],[/ied$/,'y','geçmiş zaman hali'],[/(.)\1ing$/,'$1','-ing hali'],[/(.)\1ed$/,'$1','geçmiş zaman (-ed) hali'],[/ing$/,'e','-ing hali'],[/ing$/,'','-ing hali'],[/ed$/,'e','geçmiş zaman (-ed) hali'],[/ed$/,'','geçmiş zaman (-ed) hali'],[/es$/,'','çoğul / -s hali'],[/s$/,'','çoğul / -s hali'],[/ly$/,'','-ly (zarf) hali'],[/ier$/,'y','karşılaştırma hali'],[/er$/,'','karşılaştırma hali'],[/est$/,'','en üstünlük hali']];
+async function findRoot(w){
+  for(const [re,rep,form] of SUF){if(!re.test(w))continue;const c=w.replace(re,rep);if(c.length<3||c===w)continue;const e=await entry(c);if(e)return{e,form}}
+  return null;
+}
+async function trans(q){try{const r=await fetch('https://api.mymemory.translated.net/get?langpair=en|tr&q='+encodeURIComponent(q));const j=await r.json();const t=j.responseData?.translatedText||'';return /MYMEMORY|QUERY LENGTH/i.test(t)?'':t}catch(e){return ''}}
+async function viaFree(word,ctx){
+  const lw=word.toLowerCase();
+  const [exact,rt]=await Promise.all([entry(lw),findRoot(lw)]);
+  const root=rt?.e,e=exact||root,lemma=root?.word||exact?.word||lw;
+  const [tr,rootTr]=await Promise.all([trans(lw),lemma!==lw?trans(lemma):Promise.resolve('')]);
+  const exs=[];let en='';
+  [exact,root].forEach(x=>x?.meanings?.forEach(m=>m.definitions.forEach(d=>{if(!en)en=d.definition;if(d.example&&exs.length<2&&!exs.some(y=>y.en===d.example))exs.push({en:d.example,tr:''})})));
+  const rootDef=root?.meanings?.[0]?.definitions?.[0]?.definition||'';
+  if(exs.length<2){const re=new RegExp('(^|[^A-Za-z])'+word+'([^A-Za-z]|$)','i');
+    (reader.textContent.match(/[^.!?…]+[.!?…]/g)||[]).forEach(s=>{s=s.trim();if(exs.length<2&&re.test(s)&&s!==ctx&&s.length<240&&!exs.some(x=>x.en===s))exs.push({en:s,tr:'Bu metinden'})})}
+  return{lemma,phonetic:e?.phonetic||e?.phonetics?.find(p=>p.text)?.text||'',form:lemma!==lw?`${lemma} kelimesinin ${rt?.form||"bir hali"}`:'',root_tr:[rootTr,rootDef&&rootDef!==en?rootDef:''].filter(Boolean).join(' · '),tr,en,examples:exs,free:true};
+}
+function hi(s,word,lemma){
+  const stem=(lemma||word).replace(/e$/,'').replace(/[^\w'’-]/g,'');
+  return esc(s).replace(new RegExp('\\b('+stem+'\\w*|'+word.replace(/[^\w'’-]/g,'')+')','i'),'<em>$1</em>');
+}
+async function lookup(word,ctx){
+  openSheet(`<div class="hw"><b>${esc(word)}</b></div><div class="sk" style="width:55%;height:20px;margin-top:16px"></div><div class="sk"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:90%;margin-top:22px"></div><div class="sk" style="width:70%"></div>`);
+  let r,note='';
+  const ai=cfg.ai==='claude'&&cfg.claudeKey?viaClaude:cfg.ai==='gemini'&&cfg.geminiKey?viaGemini:null;
+  try{r=ai?await ai(word,ctx):await viaFree(word,ctx)}
+  catch(e){note=e.message+'. Ücretsiz sözlük kullanıldı.';try{r=await viaFree(word,ctx)}catch(_){r=null}}
+  if(cur?.textContent!==word)return;
+  if(!r){sc.innerHTML=`<div class="hw"><b>${esc(word)}</b></div><p class="note">Anlam bulunamadı. İnternet bağlantını kontrol edip tekrar basılı tut.</p>`;return}
+  const lemma=r.lemma||word,sameRoot=keyOf(lemma)===keyOf(word);
+  const isSaved=wset().has(keyOf(lemma));
+  sc.innerHTML=`<div class="hw"><b>${esc(word)}</b><i>${esc(r.phonetic||'')}</i><button class="say" id="say">Dinle</button></div>
+  ${r.form?`<div class="form">${esc(r.form)}</div>`:'<div class="form"></div>'}
+  ${r.tr?`<span class="lab">Bu cümlede</span><p class="mean"><mark>${esc(r.tr)}</mark></p>`:''}
+  ${!sameRoot||r.root_tr?`<div class="root"><small>Kökü: <b>${esc(lemma)}</b></small>${esc(r.root_tr||'—')}</div>`:''}
+  ${r.en?`<p class="en">${esc(r.en)}</p>`:''}
+  ${(r.examples||[]).slice(0,2).map(x=>`<div class="ex"><p>${hi(x.en,word,lemma)}</p>${x.tr?`<p>${esc(x.tr)}</p>`:''}</div>`).join('')||'<p class="note">Örnek cümle bulunamadı.</p>'}
+  ${note?`<p class="note">${esc(note)}</p>`:''}
+  ${r.free&&!note?'<p class="note">Kök anlamı ve çevirili örnekler için Ayarlar’dan Claude Haiku bağlayabilirsin.</p>':''}
+  <div class="acts"><button class="btn" id="bSave">${isSaved?'Kaydedildi':'Kelimeyi kaydet'}</button><button class="btn q" id="bX">Kapat</button></div>`;
+  $('#say').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
+  $('#bX').onclick=closeSheet;
+  $('#bSave').onclick=()=>{
+    if(!wset().has(keyOf(lemma))){
+      words.unshift({w:word,lemma,tr:r.tr||'',root_tr:r.root_tr||'',form:r.form||'',en:r.en||'',ex:(r.examples||[]).slice(0,2),ctx,src:st.get('last',''),t:Date.now()});
+      saveWords();
+      reader.querySelectorAll('.w').forEach(s=>{const k=keyOf(s.textContent);if(k===keyOf(word)||k===keyOf(lemma))s.classList.add('sv')});
+    }
+    $('#bSave').textContent='Kaydedildi';
+  };
+}
+function openSheet(html){sc.innerHTML=html;sheet.classList.add('on');scrim.classList.add('on');sheet.scrollTop=0}
+function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');cur?.classList.remove('on');cur=null}
+scrim.addEventListener('click',closeSheet);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+let ty=null;sheet.addEventListener('touchstart',e=>{ty=sheet.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+sheet.addEventListener('touchend',e=>{if(ty!=null&&e.changedTouches[0].clientY-ty>80)closeSheet();ty=null});
+
+/* ---------- kelimelerim ---------- */
+function md(){return words.map(s=>`- **${s.w}**${s.lemma&&keyOf(s.lemma)!==keyOf(s.w)?` (${s.lemma})`:''} — ${s.tr}${s.root_tr?`\n  - Kök: ${s.root_tr}`:''}${s.ctx?`\n  - Metin: _${s.ctx}_`:''}${(s.ex||[]).map(x=>`\n  - ${x.en}${x.tr&&x.tr!=='Bu metinden'?` (${x.tr})`:''}`).join('')}`).join('\n')}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function showWords(){
+  const lb=st.get('backupAt',0),days=lb?Math.floor((Date.now()-lb)/864e5):null;
+  openSheet(`<h3>Kelimelerim</h3><p class="note" style="margin-top:0">${words.length} kelime. ${words.length?(lb?`Son yedek ${days?days+' gün önce':'bugün'} alındı.`:'Henüz yedek almadın.'):''}</p>
+  ${words.map((s,i)=>`<div class="sw"><div><b>${esc(s.w)}</b>${s.lemma&&keyOf(s.lemma)!==keyOf(s.w)?` <span class="note">${esc(s.lemma)}</span>`:''}<div>${esc(s.tr)}</div>${s.root_tr?`<div class="note" style="margin:2px 0 0">Kök: ${esc(s.root_tr)}</div>`:''}</div><button class="x" data-del="${i}">Sil</button></div>`).join('')||'<p class="note">Okurken bir kelimeye basılı tut ve “Kelimeyi kaydet”e dokun.</p>'}
+  <div class="row">${words.length?'<button class="btn" id="bBack">Yedeği indir</button><button class="btn q" id="bMd">Listeyi kopyala</button>':''}<button class="btn q" id="bImp">Yedeği yükle</button></div>
+  <input type="file" id="fImp" accept=".json,application/json" hidden><p class="note" id="msg"></p>`);
+  sc.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    const w=words[+b.dataset.del];if(b.dataset.ok){words.splice(+b.dataset.del,1);saveWords();showWords()}
+    else{b.dataset.ok=1;b.textContent='Silinsin mi?';b.style.color='var(--ink)'}});
+  const m=$('#msg');
+  $('#bBack')&&($('#bBack').onclick=()=>{download('okuyucu-kelimeler-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'okuyucu',v:1,words},null,1),'application/json');st.set('backupAt',Date.now());m.textContent='Yedek dosyası indirildi.'});
+  $('#bMd')&&($('#bMd').onclick=async()=>{try{await navigator.clipboard.writeText(md());m.textContent='Kopyalandı.'}catch(e){m.textContent='Kopyalanamadı.'}});
+  $('#bImp').onclick=()=>$('#fImp').click();
+  $('#fImp').onchange=async e=>{
+    try{const j=JSON.parse(await e.target.files[0].text());const inc=Array.isArray(j)?j:j.words;if(!Array.isArray(inc))throw 0;
+      const have=wset();let n=0;inc.forEach(x=>{if(x&&x.w&&!have.has(keyOf(x.lemma||x.w))){words.push(x);n++}});saveWords();showWords();$('#msg').textContent=n+' kelime eklendi.'}
+    catch(_){m.textContent='Bu dosya okunamadı. Okuyucu’dan indirdiğin .json yedeğini seç.'}
+  };
+}
+
+/* ---------- ayarlar ---------- */
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+function showSet(){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  openSheet(`<h3>Ayarlar</h3><div class="f">
+  <label>Anlamları kim versin?</label>
+  <div class="seg" id="seg">${[['claude','Claude Haiku'],['gemini','Gemini'],['free','Ücretsiz sözlük']].map(([k,n])=>`<button type="button" data-ai="${k}" aria-pressed="${cfg.ai===k}">${n}</button>`).join('')}</div>
+  <div id="aiF"></div>
+  <label>Yazı boyutu</label>
+  <div class="seg" id="fs">${[17,19,21,23].map(s=>`<button type="button" data-fs="${s}" aria-pressed="${cfg.fs===s}" style="font-size:${s-3}px">Aa</button>`).join('')}</div>
+  ${standalone?'':`<label>Telefona uygulama olarak ekle</label>${installEvt?'<button class="btn" id="bInst" style="width:100%">Uygulamayı yükle</button>':`<p class="note" style="margin:0">${ios?'Safari’de alttaki Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokun.':'Chrome menüsünden (⋮) “Ana ekrana ekle” ya da “Uygulamayı yükle”yi seç.'}</p>`}`}
+  <div class="acts"><button class="btn" id="bOk">Kaydet</button><button class="btn q" id="bX">Kapat</button></div><p class="note" id="msg"></p></div>`);
+  let ai=cfg.ai,fs=cfg.fs;
+  const draw=()=>{
+    const k=ai==='claude'?['claudeKey','claudeModel','sk-ant-…','Anahtarı console.anthropic.com → API Keys’ten alırsın. Her kelime yaklaşık bir kuruşun çok altında tutar.']:ai==='gemini'?['geminiKey','geminiModel','AIza…','Anahtarı aistudio.google.com’dan ücretsiz alabilirsin.']:null;
+    $('#aiF').innerHTML=k?`<label for="k">API anahtarı</label><input id="k" type="password" autocomplete="off" value="${esc(cfg[k[0]])}" placeholder="${k[2]}">
+      <label for="mo">Model</label><input id="mo" value="${esc(cfg[k[1]])}"><p class="note">${k[3]} Anahtar yalnızca bu cihazda saklanır.</p>
+      <button type="button" class="btn q" id="bTest" style="width:100%">Bağlantıyı dene</button>`
+      :'<p class="note">Sözlük ve kelime çevirisi kullanılır. Kök anlamı ve çevirili örnekler için Claude Haiku daha iyi sonuç verir.</p>';
+    $('#bTest')&&($('#bTest').onclick=async()=>{collect();$('#msg').textContent='Deneniyor…';
+      try{const r=await(ai==='claude'?viaClaude:viaGemini)('cradling','He was cradling a cup of coffee in his hands.');$('#msg').textContent='Çalışıyor: cradling → '+r.tr+' (kök: '+r.lemma+')'}
+      catch(e){$('#msg').textContent='Olmadı: '+e.message}});
+  };
+  const collect=()=>{cfg.ai=ai;cfg.fs=fs;if(ai!=='free'){const p=ai==='claude'?'claude':'gemini';cfg[p+'Key']=$('#k').value.trim();cfg[p+'Model']=$('#mo').value.trim()||(p==='claude'?'claude-haiku-5-5':'gemini-2.5-flash')}};
+  draw();
+  $('#seg').onclick=e=>{const b=e.target.closest('[data-ai]');if(!b)return;if(ai!=='free')collect();ai=b.dataset.ai;$('#seg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
+  $('#fs').onclick=e=>{const b=e.target.closest('[data-fs]');if(!b)return;fs=+b.dataset.fs;document.documentElement.style.setProperty('--fs',fs+'px');$('#fs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+  $('#bOk').onclick=()=>{collect();st.set('cfg',cfg);closeSheet()};
+  $('#bX').onclick=()=>{document.documentElement.style.setProperty('--fs',cfg.fs+'px');closeSheet()};
+  $('#bInst')&&($('#bInst').onclick=async()=>{installEvt.prompt();await installEvt.userChoice;installEvt=null;showSet()});
+}
+$('#bWords').onclick=showWords;$('#bSet').onclick=showSet;
+
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const shared=new URLSearchParams(location.search).get('url')||(new URLSearchParams(location.search).get('text')||'').match(/https?:\/\/\S+/)?.[0];
+updCnt();
+if(shared)open(shared);else home();
+}
+</script>
+</body>
+</html>
