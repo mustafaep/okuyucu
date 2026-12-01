@@ -45,7 +45,7 @@ button{cursor:pointer}
 .top.hide{transform:translateY(-105%)}
 .top form{display:flex;gap:6px;max-width:760px;margin:0 auto;align-items:center}
 .url{flex:1;height:44px;border-radius:22px;border:1px solid var(--rule);background:var(--card);padding:0 16px;font-size:16px}
-.ib{width:44px;height:44px;border-radius:22px;border:0;background:transparent;display:grid;place-items:center;flex:none;position:relative}
+.ib{width:42px;height:44px;border-radius:22px;border:0;background:transparent;display:grid;place-items:center;flex:none;position:relative}
 .ib svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .ib .n[hidden]{display:none}
 .ib .n{position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;background:var(--marker);color:#1e2430;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
@@ -117,9 +117,25 @@ h3{font:700 20px Figtree,sans-serif;margin:0 0 6px}
 .seg{display:flex;border:1px solid var(--rule);border-radius:12px;overflow:hidden}
 .seg button{flex:1;height:44px;border:0;background:none;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);font-weight:700}
-.sw{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:12px 0;border-top:1px solid var(--rule)}
-.sw b{font:600 18px Literata,serif}
-.sw .x{border:0;background:none;color:var(--mute);height:36px;padding:0 6px}
+.sw{border-top:1px solid var(--rule)}
+.sw .hd{display:flex;align-items:flex-start;gap:8px}
+.sw .tg{flex:1;text-align:left;border:0;background:none;padding:12px 26px 12px 0;display:block;position:relative}
+.sw .tg b{font:600 18px Literata,serif}
+.sw .tg::after{content:'';position:absolute;right:6px;top:20px;width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.sw.open .tg::after{transform:rotate(-135deg);top:24px}
+.sw .x{border:0;background:none;color:var(--mute);height:44px;padding:0 6px;flex:none}
+.sw .bd{display:none;padding:0 0 14px}
+.sw.open .bd{display:block}
+.sw .bd .ex{margin-top:10px}
+.sw .ctx{font:italic 15px/1.5 Literata,serif;color:var(--mute);margin:8px 0 0}
+.sw .mini{height:36px;border-radius:10px;border:1px solid var(--rule);background:none;padding:0 12px;font-size:14px;margin:12px 8px 0 0}
+.hi{display:flex;align-items:flex-start;gap:8px;border-top:1px solid var(--rule)}
+.hi .op{flex:1;text-align:left;border:0;background:none;padding:12px 0}
+.hi .op b{display:block;font:600 16px/1.35 Figtree,sans-serif}
+.hi .op span{font-size:13px;color:var(--mute)}
+.hi .x{border:0;background:none;color:var(--mute);height:44px;padding:0 6px;flex:none}
+.src button{border:0;background:none;color:var(--teal);font:600 14px Figtree,sans-serif;padding:0 0 0 6px;height:auto}
+.allt{border:0;background:none;color:var(--teal);font-weight:600;height:36px;padding:0;float:right}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .row .btn{flex:1 1 140px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.demo span{background-size:100% 78%}}
@@ -131,6 +147,7 @@ h3{font:700 20px Figtree,sans-serif;margin:0 0 6px}
   <form id="f">
     <input class="url" id="url" type="url" inputmode="url" placeholder="Bölüm linkini yapıştır" autocomplete="off" enterkeyhint="go" aria-label="Link">
     <button class="go">Aç</button>
+    <button class="ib" type="button" id="bHist" aria-label="Geçmiş"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg></button>
     <button class="ib" type="button" id="bWords" aria-label="Kelimelerim"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span class="n" id="cnt" hidden></span></button>
     <button class="ib" type="button" id="bSet" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 14H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 3.1V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0 1.2 2.9H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </form>
@@ -145,11 +162,25 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st={get(k,d){try{const v=localStorage.getItem('okuyucu.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
           set(k,v){try{localStorage.setItem('okuyucu.'+k,JSON.stringify(v))}catch(e){}}};
-let words=st.get('words',[]),recent=st.get('recent',[]),cfg=Object.assign({ai:'free',claudeKey:'',claudeModel:'claude-haiku-5-5',geminiKey:'',geminiModel:'gemini-2.5-flash',fs:19},st.get('cfg',{}));
+let words=st.get('words',[]),cfg=Object.assign({ai:'free',claudeKey:'',claudeModel:'claude-haiku-5-5',geminiKey:'',geminiModel:'gemini-2.5-flash',fs:19},st.get('cfg',{}));
 const reader=$('#reader'),sheet=$('#sheet'),sc=$('#sc'),scrim=$('#scrim'),top=$('#top'),prog=$('#prog');
 try{const old=JSON.parse(localStorage.getItem('saved')||'[]');if(old.length&&!words.length){words=old.map(o=>({w:o.w,lemma:o.w,tr:o.tr,en:o.def,ex:o.ex||[],ctx:o.ctx||''}));st.set('words',words)}}catch(e){}
 document.documentElement.style.setProperty('--fs',cfg.fs+'px');
 try{navigator.storage?.persist?.()}catch(e){}
+let hist=st.get('hist',null);
+if(!hist){hist=st.get('recent',[]).map(u=>({u,title:'',t:Date.now(),y:0}));st.set('hist',hist)}
+const PK=u=>'pg:'+u,MAXPG=30;
+let curUrl=null,saveT=null;
+function rmKey(k){try{localStorage.removeItem('okuyucu.'+k)}catch(e){}}
+function cachePage(u,data){
+  hist.slice(MAXPG).forEach(h=>rmKey(PK(h.u)));
+  try{localStorage.setItem('okuyucu.'+PK(u),JSON.stringify(data))}
+  catch(e){for(const h of hist.slice(10).reverse()){if(h.u===u)continue;rmKey(PK(h.u));try{localStorage.setItem('okuyucu.'+PK(u),JSON.stringify(data));break}catch(_){}}}
+}
+const hasCache=u=>{try{return localStorage.getItem('okuyucu.'+PK(u))!=null}catch(e){return false}};
+function touchHist(u,title){const o=hist.find(h=>h.u===u)||{};hist=[{u,title:title||o.title||'',t:Date.now(),y:o.y||0},...hist.filter(h=>h.u!==u)].slice(0,200);st.set('hist',hist)}
+function ago(t){const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'az önce';if(m<60)return m+' dk önce';const h=Math.round(m/60);if(h<24)return h+' saat önce';const d=Math.round(h/24);return d<30?d+' gün önce':new Date(t).toLocaleDateString('tr-TR')}
+const label=h=>h.title||h.u.replace(/^https?:\/\//,'');
 {const mq=matchMedia('(prefers-color-scheme: dark)');const tc=()=>{document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.remove());const m=document.createElement('meta');m.name='theme-color';m.content=mq.matches?'#13161d':'#f6f7f9';document.head.append(m)};tc();mq.addEventListener?.('change',tc)}
 const keyOf=w=>w.toLowerCase();
 const wset=()=>new Set(words.flatMap(x=>[keyOf(x.w),keyOf(x.lemma||x.w)]));
@@ -165,16 +196,19 @@ addEventListener('scroll',()=>{
     else if(y<lastY-6||y<90)top.classList.remove('hide');
   }
   lastY=y;
+  if(curUrl){clearTimeout(saveT);saveT=setTimeout(()=>{const h=hist.find(h=>h.u===curUrl);if(h){h.y=Math.round(scrollY);st.set('hist',hist)}},500)}
 },{passive:true});
 
 /* ---------- ana ekran ---------- */
 function home(){
   reader.innerHTML=`<div class="empty"><h1>Oku, takıldığın kelimeye basılı tut.</h1>
   <p class="demo">He was <span>cradling</span> a cup of coffee in his hands.</p>
-  <p class="m">Yukarıya bir bölüm ya da makale linki yapıştır. Basılı tuttuğun kelimenin kökü, bu cümledeki anlamı ve iki örnek cümle alttan açılır.</p>
-  ${recent.length?'<ul class="list">'+recent.map((u,i)=>`<li><button data-r="${i}">${esc(u.replace(/^https?:\/\//,''))}</button></li>`).join('')+'</ul>':''}</div>`;
+  <p class="m">Yukarıya bir bölüm ya da makale linki yapıştır. Basılı tuttuğun kelimenin kökü, bu cümledeki anlamı ve iki örnek cümle alttan açılır. Birden fazla kelime için basılı tut ve parmağını kaldırmadan kaydır.</p>
+  ${hist.length?'<ul class="list">'+hist.slice(0,6).map((h,i)=>`<li><button data-r="${i}">${esc(label(h))}</button></li>`).join('')+'</ul>':''}</div>`;
+  curUrl=null;
 }
-reader.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)open(recent[b.dataset.r]);
+reader.addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(b)open(hist[b.dataset.r].u);
+  if(e.target.closest('[data-fresh]'))open(curUrl,{fresh:true});
   const n=e.target.closest('[data-go]');if(n)open(n.dataset.go)});
 
 /* ---------- sayfa getirme ---------- */
@@ -229,60 +263,181 @@ function neighbour(u,d){
   try{const x=new URL(u);const m=x.pathname.match(/^(.*?)(\d+)(\/?)$/);if(!m)return null;
     const n=+m[2]+d;if(n<1)return null;x.pathname=m[1]+n+m[3];return x.href}catch(e){return null}
 }
-async function open(u){
+async function open(u,opt={}){
   u=(u||'').trim();if(!u)return;
   if(!/^https?:\/\//i.test(u))u='https://'+u;
-  $('#url').value=u;$('#url').blur();closeSheet();
-  prog.style.width='55%';
-  reader.innerHTML='<div class="sk" style="width:70%;height:30px"></div>'+'<div class="sk"></div>'.repeat(8);
-  scrollTo(0,0);
+  $('#url').value=u;$('#url').blur();closeSheet();curUrl=null;
+  let data=opt.fresh?null:st.get(PK(u),null),fromCache=!!data;
+  if(!data){
+    prog.style.width='55%';
+    reader.innerHTML='<div class="sk" style="width:70%;height:30px"></div>'+'<div class="sk"></div>'.repeat(8);
+    scrollTo(0,0);
+  }
   try{
-    const {title,blocks}=await getPage(u);
+    if(!data){
+      const {title,blocks}=await getPage(u);
+      const tn=title.toLowerCase().replace(/\W+/g,'');
+      for(let i=blocks.length-1;i>=0;i--)if(i<4&&blocks[i].x.toLowerCase().replace(/\W+/g,'')===tn)blocks.splice(i,1);
+      data={title,blocks};
+    }
+    const {title,blocks}=data;
     const prev=neighbour(u,-1),next=neighbour(u,1);
-    const tn=title.toLowerCase().replace(/\W+/g,'');
-    for(let i=blocks.length-1;i>=0;i--)if(i<4&&blocks[i].x.toLowerCase().replace(/\W+/g,'')===tn)blocks.splice(i,1);
-    reader.innerHTML=(title?`<h1>${wrap(title)}</h1>`:'')+`<div class="src">${esc(new URL(u).host)}</div>`
+    reader.innerHTML=(title?`<h1>${wrap(title)}</h1>`:'')+`<div class="src">${esc(new URL(u).host)}${fromCache?' · kayıtlı kopya <button data-fresh>Yenile</button>':''}</div>`
       +blocks.map(b=>`<${b.t}>${wrap(b.x)}</${b.t}>`).join('')
       +(next?`<div class="nav">${prev?`<button data-go="${esc(prev)}">Önceki bölüm</button>`:''}<button class="next" data-go="${esc(next)}">Sonraki bölüm</button></div>`:'');
-    recent=[u,...recent.filter(x=>x!==u)].slice(0,6);st.set('recent',recent);st.set('last',u);
+    markPhrases();
+    const y=opt.fresh?scrollY:(hist.find(h=>h.u===u)?.y||0);
+    touchHist(u,title);
+    if(!fromCache)cachePage(u,data);
+    st.set('last',u);
+    requestAnimationFrame(()=>{scrollTo(0,y);curUrl=u});
   }catch(e){
     reader.innerHTML=`<div class="empty err"><h1>Sayfa açılamadı</h1><p class="m">${esc(e.message)}</p></div>`;
   }
   prog.style.width='100%';setTimeout(()=>prog.style.width='0',350);
 }
+function showHist(){
+  openSheet(`<h3>Geçmiş</h3><p class="note" style="margin-top:0">${hist.length?'Son açtığın '+MAXPG+' sayfa internetsiz de açılır ve kaldığın yerden devam eder.':'Henüz bir sayfa açmadın.'}</p>
+  <div id="hl">${hist.map((h,i)=>`<div class="hi"><button class="op" data-o="${i}"><b>${esc(label(h))}</b><span>${esc(new URL(h.u).host)} · ${ago(h.t)}${hasCache(h.u)?' · kayıtlı':''}</span></button><button class="x" data-hd="${i}">Sil</button></div>`).join('')}</div>
+  <div class="row">${hist.length?'<button class="btn q" id="bClr">Temizle</button>':''}<button class="btn q" id="bX">Kapat</button></div>`);
+  $('#bX').onclick=closeSheet;
+  $('#hl').onclick=e=>{
+    const o=e.target.closest('[data-o]');if(o){open(hist[+o.dataset.o].u);return}
+    const d=e.target.closest('[data-hd]');if(d){const h=hist[+d.dataset.hd];rmKey(PK(h.u));hist.splice(+d.dataset.hd,1);st.set('hist',hist);showHist()}
+  };
+  const c=$('#bClr');if(c)c.onclick=()=>{if(!c.dataset.ok){c.dataset.ok=1;c.textContent='Emin misin? Tekrar dokun';return}
+    hist.forEach(h=>rmKey(PK(h.u)));hist=[];st.set('hist',hist);showHist()};
+}
 $('#f').addEventListener('submit',e=>{e.preventDefault();open($('#url').value)});
 
-/* ---------- basılı tutma ---------- */
-let timer=null,sx=0,sy=0,held=null,cur=null;
+/* ---------- basılı tutma ve öbek seçimi ---------- */
+let timer=null,sx=0,sy=0,held=null,justPicked=false,selecting=false,anchor=null,sel=[],lookTok=0,selEndAt=0;
+const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function clearSel(){sel.forEach(x=>x.classList.remove('on'));sel=[]}
+function setSel(a,b){
+  if(!b||b.parentElement!==a.parentElement)return;
+  const all=[...a.parentElement.querySelectorAll('.w')];
+  let i=all.indexOf(a),j=all.indexOf(b);if(i>j)[i,j]=[j,i];
+  if(j-i>9)return; // en fazla 10 kelime
+  const next=all.slice(i,j+1);
+  if(next.length===sel.length&&next[0]===sel[0])return;
+  clearSel();sel=next;sel.forEach(x=>x.classList.add('on'));
+  try{if(sel.length>1)navigator.vibrate?.(5)}catch(e){}
+}
+function selText(){
+  if(!sel.length)return '';
+  const r=document.createRange();r.setStartBefore(sel[0]);r.setEndAfter(sel[sel.length-1]);
+  return r.toString().replace(/\s+/g,' ').trim();
+}
+function cancelHold(){clearTimeout(timer);timer=null;if(held)held.classList.remove('hold');held=null}
 reader.addEventListener('contextmenu',e=>{if(e.target.closest('.w'))e.preventDefault()});
-function cancelHold(){clearTimeout(timer);timer=null;if(held&&held!==cur)held.classList.remove('hold');held=null}
 reader.addEventListener('pointerdown',e=>{
+  justPicked=false;
   const w=e.target.closest('.w');if(!w)return;
   cancelHold();sx=e.clientX;sy=e.clientY;held=w;
   requestAnimationFrame(()=>held===w&&w.classList.add('hold'));
-  timer=setTimeout(()=>{timer=null;held=null;w.classList.remove('hold');pick(w)},450);
+  timer=setTimeout(()=>{timer=null;held=null;w.classList.remove('hold');startSel(w)},450);
 });
-['pointerup','pointercancel','pointerleave'].forEach(t=>reader.addEventListener(t,cancelHold));
-reader.addEventListener('pointermove',e=>{if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)cancelHold()});
+function startSel(w){
+  lookTok++;closeSheet(true);
+  selecting=true;anchor=w;justPicked=true;setSel(w,w);
+  try{navigator.vibrate?.(12)}catch(e){}
+}
+function extendAt(x,y){const el=document.elementFromPoint(x,y)?.closest?.('.w');if(el)setSel(anchor,el)}
+function endSel(){
+  if(!selecting)return;selecting=false;selEndAt=Date.now();
+  const q=selText();if(!q)return;
+  lookup(q,sentenceOf(sel[0]));
+}
+reader.addEventListener('pointermove',e=>{
+  if(timer&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)cancelHold();
+  if(selecting&&e.pointerType!=='touch')extendAt(e.clientX,e.clientY);
+});
+reader.addEventListener('touchmove',e=>{
+  if(!selecting)return;
+  e.preventDefault();
+  const t=e.touches[0];extendAt(t.clientX,t.clientY);
+},{passive:false});
+reader.addEventListener('pointerup',e=>{cancelHold();if(e.pointerType!=='touch')endSel()});
+reader.addEventListener('touchend',e=>{cancelHold();if(selecting){e.preventDefault();endSel()}},{passive:false});
+reader.addEventListener('touchcancel',()=>{cancelHold();endSel()});
+reader.addEventListener('pointercancel',()=>cancelHold());
+reader.addEventListener('pointerleave',e=>{if(!selecting)cancelHold()});
+addEventListener('pointerup',e=>{if(selecting&&e.pointerType!=='touch')endSel()});
 function sentenceOf(w){
   const t=w.parentElement.textContent,word=w.textContent;
   const parts=t.match(/[^.!?…]+[.!?…]*["”’]?/g)||[t];
-  return (parts.find(s=>new RegExp('(^|[^A-Za-z])'+word+'([^A-Za-z]|$)').test(s))||t).trim().slice(0,400);
+  return (parts.find(s=>new RegExp('(^|[^A-Za-z])'+reEsc(word)+'([^A-Za-z]|$)').test(s))||t).trim().slice(0,400);
 }
-function pick(w){
-  try{navigator.vibrate?.(12)}catch(e){}
-  cur?.classList.remove('on');cur=w;w.classList.add('on');
-  lookup(w.textContent,sentenceOf(w));
+/* kaydedilmiş öbekleri metinde işaretle */
+function markPhrases(){
+  const ph=words.filter(x=>/\s/.test(x.w)).map(x=>({k:keyOf(x.w),t:keyOf(x.w).match(/[a-zà-ÿ]+(?:['’-][a-zà-ÿ]+)*/g)||[]})).filter(x=>x.t.length>1);
+  if(!ph.length)return;
+  reader.querySelectorAll('p,h1,h2').forEach(blk=>{
+    const sp=[...blk.querySelectorAll('.w')],lw=sp.map(x=>keyOf(x.textContent));
+    for(const {k,t} of ph)for(let i=0;i+t.length<=lw.length;i++){
+      if(t.every((w,j)=>lw[i+j]===w))for(let j=0;j<t.length;j++){sp[i+j].classList.add('sv');sp[i+j].dataset.ph=k}
+    }
+  });
 }
+reader.addEventListener('click',e=>{
+  if(justPicked){justPicked=false;return}
+  const w=e.target.closest('.w.sv');if(!w)return;
+  const k=w.dataset.ph||keyOf(w.textContent);
+  const s=words.find(x=>keyOf(x.w)===k)||words.find(x=>keyOf(x.lemma||'')===k);
+  if(!s)return;
+  lookTok++;clearSel();
+  sel=w.dataset.ph?[...w.parentElement.querySelectorAll('.w')].filter(x=>x.dataset.ph===k):[w];
+  sel.forEach(x=>x.classList.add('on'));
+  showCard(s.w,{lemma:s.lemma||s.w,phonetic:s.phonetic||'',form:s.form,root_tr:s.root_tr,tr:s.tr,en:s.en,examples:s.ex||[]},sentenceOf(w),'',true);
+});
 
 /* ---------- anlam ---------- */
-const PROMPT=(word,ctx)=>`Sen İngilizce öğrenen Türk bir okura yardım eden bir sözlüksün.
+const TASK=(word,ctx)=>/\s/.test(word)?`Sen İngilizce öğrenen Türk bir okura yardım eden bir sözlüksün.
+Kelime öbeği: "${word}"
+Geçtiği cümle: "${ctx}"
+Bu öbeğin sözlük biçimini "lemma" alanına yaz (ör. "coming to an end" → "come to an end", "gave up on" → "give up on"). "form" alanında türünü ve çekimini kısaca açıkla (ör. "deyim; come fiili -ing halinde" ya da "phrasal verb"). Öbek bir deyim değilse, kelimelerin birlikte ne anlattığını açıkla. "root_tr" alanına sözlük biçiminin genel Türkçe anlamlarını, "tr" alanına bu cümledeki Türkçe anlamını yaz. Bu öbeğin aynı anlamla kullanıldığı, verilen cümleden farklı, doğal 2 örnek cümle yaz ve Türkçelerini ver. Örnek cümlelerde çift tırnak kullanma.`:`Sen İngilizce öğrenen Türk bir okura yardım eden bir sözlüksün.
 Kelime: "${word}"
 Geçtiği cümle: "${ctx}"
-Görev: Kelimenin kökünü (sözlük biçimini) bul. Hem kökün genel anlamını hem de kelimenin bu cümledeki, bu çekimli halindeki anlamını Türkçe ver. Çekim/yapı bilgisini kısaca açıkla (ör. "cradle fiilinin -ing hali"). Kelimenin bu anlamıyla kullanıldığı, cümledekinden farklı, doğal 2 örnek cümle yaz ve Türkçelerini ver.
-Sadece şu JSON'u döndür, başka hiçbir şey yazma:
-{"lemma":"kök","phonetic":"IPA","form":"çekim açıklaması (Türkçe, kısa) ya da kelime zaten kökse boş","root_tr":"kökün genel Türkçe anlamları (kısa, virgülle)","tr":"bu cümledeki Türkçe anlamı (kısa)","en":"kısa İngilizce tanım","examples":[{"en":"","tr":""},{"en":"","tr":""}]}`;
-function parseJSON(t){const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('Yanıt okunamadı');return JSON.parse(m[0])}
+Kelimenin kökünü (sözlük biçimini) bul. Kökün genel Türkçe anlamlarını ve kelimenin bu cümledeki, bu çekimli halindeki Türkçe anlamını ver. Çekim/yapı bilgisini kısaca açıkla (ör. "cradle fiilinin -ing hali"; kelime zaten kökse boş bırak). Kelimenin bu anlamıyla kullanıldığı, verilen cümleden farklı, doğal 2 örnek cümle yaz ve Türkçelerini ver. Örnek cümlelerde çift tırnak kullanma.`;
+const SCHEMA={type:'object',properties:{
+  lemma:{type:'string',description:'kök / sözlük biçimi'},phonetic:{type:'string',description:'IPA okunuş'},
+  form:{type:'string',description:'çekim açıklaması, Türkçe, kısa; kökse boş'},root_tr:{type:'string',description:'kökün genel Türkçe anlamları, kısa'},
+  tr:{type:'string',description:'bu cümledeki Türkçe anlamı, kısa'},en:{type:'string',description:'kısa İngilizce tanım'},
+  examples:{type:'array',minItems:2,maxItems:2,items:{type:'object',properties:{en:{type:'string'},tr:{type:'string'}},required:['en','tr']}}},
+  required:['lemma','tr','root_tr','en','examples']};
+const PROMPT=(word,ctx)=>TASK(word,ctx)+`
+Sadece tek bir geçerli JSON nesnesi döndür (açıklama, kod bloğu yok). Alanlar: lemma, phonetic, form, root_tr, tr, en, examples:[{en,tr},{en,tr}]. Metin içinde tırnak gerekirse tek tırnak (') kullan.`;
+function repairJSON(t){
+  t=t.replace(/```(?:json)?/gi,'').replace(/[“”]/g,'"').trim();
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0)throw new Error('Yanıt okunamadı');
+  t=t.slice(a,b>a?b+1:undefined);
+  try{return JSON.parse(t)}catch(e){}
+  // string içindeki kaçışsız çift tırnakları ve satır sonlarını onar
+  let o='',ins=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(ins){
+      if(c==='\\'){o+=c+(t[++i]??'');continue}
+      if(c==='"'){const n=t.slice(i+1).match(/^\s*([,:}\]])/);if(n){ins=false;o+=c}else o+='\\"';continue}
+      if(c==='\n'){o+='\\n';continue}
+      o+=c;
+    }else{if(c==='"')ins=true;o+=c}
+  }
+  o=o.replace(/,\s*([}\]])/g,'$1');
+  // eksik kapanışları tamamla (kesilmiş yanıt)
+  if(ins)o+='"';
+  const st=[];for(const c of o.replace(/"(?:\\.|[^"\\])*"/g,'')){if(c==='{'||c==='[')st.push(c);else if(c==='}'||c===']')st.pop()}
+  while(st.length)o+=st.pop()==='{'?'}':']';
+  return JSON.parse(o);
+}
+function clean(r){
+  if(!r||typeof r!=='object')throw new Error('Yanıt boş');
+  const s=v=>typeof v==='string'?v.trim():'';
+  const ex=(Array.isArray(r.examples)?r.examples:[]).map(x=>typeof x==='string'?{en:x,tr:''}:{en:s(x?.en),tr:s(x?.tr)}).filter(x=>x.en).slice(0,2);
+  const out={lemma:s(r.lemma),phonetic:s(r.phonetic),form:s(r.form),root_tr:s(r.root_tr),tr:s(r.tr),en:s(r.en),examples:ex};
+  if(!out.tr&&!out.root_tr&&!out.en)throw new Error('Yanıtta anlam yok');
+  return out;
+}
 function claudeErr(status,type,msg){
   const m=msg||'';
   if(status===401)return 'Anahtar geçersiz. Console’dan “sk-ant-api…” ile başlayan anahtarı eksiksiz yapıştırdığından emin ol';
@@ -299,23 +454,40 @@ async function viaClaude(word,ctx){
   const models=[...new Set([cfg.claudeModel||'claude-haiku-5-5','claude-haiku-5-5','claude-haiku-4-5'])];
   let last;
   for(const model of models){
-    let r;
-    try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
-      'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model,max_tokens:700,messages:[{role:'user',content:PROMPT(word,ctx)}]})})}
-    catch(e){throw new Error('Claude’a bağlanılamadı (internet ya da tarayıcı engeli)')}
-    if(r.ok){const j=await r.json();return parseJSON(j.content.filter(c=>c.type==='text').map(c=>c.text).join(''))}
-    let er={};try{er=(await r.json()).error||{}}catch(e){}
-    last=claudeErr(r.status,er.type,er.message);
-    if(!(r.status===404||(r.status===400&&/model/i.test(er.message||''))))break; // sadece model bulunamazsa sıradakini dene
+    for(let attempt=0;attempt<2;attempt++){
+      let r;
+      try{r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{
+        'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model,max_tokens:1024,
+          tools:[{name:'sozluk_kaydi',description:'Kelimenin sözlük kaydını doldur.',input_schema:SCHEMA}],
+          tool_choice:{type:'tool',name:'sozluk_kaydi'},
+          messages:[{role:'user',content:TASK(word,ctx)}]})})}
+      catch(e){throw new Error('Claude’a bağlanılamadı (internet ya da tarayıcı engeli)')}
+      if(r.ok){
+        const j=await r.json();
+        try{
+          const tu=j.content.find(c=>c.type==='tool_use');
+          if(tu)return clean(tu.input);
+          return clean(repairJSON(j.content.filter(c=>c.type==='text').map(c=>c.text).join('')));
+        }catch(e){last='Claude’ın yanıtı okunamadı';continue} // bir kez daha sor
+      }
+      let er={};try{er=(await r.json()).error||{}}catch(e){}
+      last=claudeErr(r.status,er.type,er.message);
+      if(r.status===404||(r.status===400&&/model/i.test(er.message||'')))break; // sıradaki modele geç
+      throw new Error(last);
+    }
   }
   throw new Error(last);
 }
 async function viaGemini(word,ctx){
-  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.geminiModel)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`,
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:PROMPT(word,ctx)}]}],generationConfig:{responseMimeType:'application/json',temperature:.4}})});
-  if(!r.ok)throw new Error('Gemini '+r.status);
-  const j=await r.json();return parseJSON(j.candidates[0].content.parts.map(p=>p.text).join(''));
+  let last='Gemini yanıtı okunamadı';
+  for(let attempt=0;attempt<2;attempt++){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(cfg.geminiModel)}:generateContent?key=${encodeURIComponent(cfg.geminiKey)}`,
+      {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:PROMPT(word,ctx)}]}],generationConfig:{responseMimeType:'application/json',temperature:.3}})});
+    if(!r.ok)throw new Error('Gemini '+r.status);
+    try{const j=await r.json();return clean(repairJSON(j.candidates[0].content.parts.map(p=>p.text).join('')))}catch(e){}
+  }
+  throw new Error(last);
 }
 async function entry(t){try{const r=await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/'+encodeURIComponent(t));if(r.ok)return(await r.json())[0]}catch(e){}return null}
 const SUF=[[/ies$/,'y','çoğul / -s hali'],[/ied$/,'y','geçmiş zaman hali'],[/(.)\1ing$/,'$1','-ing hali'],[/(.)\1ed$/,'$1','geçmiş zaman (-ed) hali'],[/ing$/,'e','-ing hali'],[/ing$/,'','-ing hali'],[/ed$/,'e','geçmiş zaman (-ed) hali'],[/ed$/,'','geçmiş zaman (-ed) hali'],[/es$/,'','çoğul / -s hali'],[/s$/,'','çoğul / -s hali'],[/ly$/,'','-ly (zarf) hali'],[/ier$/,'y','karşılaştırma hali'],[/er$/,'','karşılaştırma hali'],[/est$/,'','en üstünlük hali']];
@@ -326,30 +498,41 @@ async function findRoot(w){
 async function trans(q){try{const r=await fetch('https://api.mymemory.translated.net/get?langpair=en|tr&q='+encodeURIComponent(q));const j=await r.json();const t=j.responseData?.translatedText||'';return /MYMEMORY|QUERY LENGTH/i.test(t)?'':t}catch(e){return ''}}
 async function viaFree(word,ctx){
   const lw=word.toLowerCase();
-  const [exact,rt]=await Promise.all([entry(lw),findRoot(lw)]);
+  const [exact,rt]=await Promise.all([entry(lw),/\s/.test(lw)?null:findRoot(lw)]);
   const root=rt?.e,e=exact||root,lemma=root?.word||exact?.word||lw;
   const [tr,rootTr]=await Promise.all([trans(lw),lemma!==lw?trans(lemma):Promise.resolve('')]);
   const exs=[];let en='';
   [exact,root].forEach(x=>x?.meanings?.forEach(m=>m.definitions.forEach(d=>{if(!en)en=d.definition;if(d.example&&exs.length<2&&!exs.some(y=>y.en===d.example))exs.push({en:d.example,tr:''})})));
   const rootDef=root?.meanings?.[0]?.definitions?.[0]?.definition||'';
-  if(exs.length<2){const re=new RegExp('(^|[^A-Za-z])'+word+'([^A-Za-z]|$)','i');
+  if(exs.length<2){const re=new RegExp('(^|[^A-Za-z])'+reEsc(word).replace(/\s+/g,'\\s+')+'([^A-Za-z]|$)','i');
     (reader.textContent.match(/[^.!?…]+[.!?…]/g)||[]).forEach(s=>{s=s.trim();if(exs.length<2&&re.test(s)&&s!==ctx&&s.length<240&&!exs.some(x=>x.en===s))exs.push({en:s,tr:'Bu metinden'})})}
   return{lemma,phonetic:e?.phonetic||e?.phonetics?.find(p=>p.text)?.text||'',form:lemma!==lw?`${lemma} kelimesinin ${rt?.form||"bir hali"}`:'',root_tr:[rootTr,rootDef&&rootDef!==en?rootDef:''].filter(Boolean).join(' · '),tr,en,examples:exs,free:true};
 }
 function hi(s,word,lemma){
+  if(/\s/.test(word)){
+    const parts=[word,lemma].filter(Boolean).map(x=>reEsc(x).replace(/\s+/g,'\\s+'));
+    const lw=(lemma||word).split(/\s+/),rest=lw.slice(1).map(reEsc).join('\\s+');
+    const alts=parts.concat(rest?["[A-Za-z'’]+\\s+"+rest]:[]).concat(lw.length>1?[]:[reEsc(lw[0].replace(/e$/,''))+'\\w*']);
+    return esc(s).replace(new RegExp('\\b('+alts.join('|')+')','i'),'<em>$1</em>');
+  }
   const stem=(lemma||word).replace(/e$/,'').replace(/[^\w'’-]/g,'');
   return esc(s).replace(new RegExp('\\b('+stem+'\\w*|'+word.replace(/[^\w'’-]/g,'')+')','i'),'<em>$1</em>');
 }
 async function lookup(word,ctx){
+  const tok=++lookTok;
   openSheet(`<div class="hw"><b>${esc(word)}</b></div><div class="sk" style="width:55%;height:20px;margin-top:16px"></div><div class="sk"></div><div class="sk" style="width:80%"></div><div class="sk" style="width:90%;margin-top:22px"></div><div class="sk" style="width:70%"></div>`);
   let r,note='';
   const ai=cfg.ai==='claude'&&cfg.claudeKey?viaClaude:cfg.ai==='gemini'&&cfg.geminiKey?viaGemini:null;
   try{r=ai?await ai(word,ctx):await viaFree(word,ctx)}
   catch(e){note=e.message+'. Ücretsiz sözlük kullanıldı.';try{r=await viaFree(word,ctx)}catch(_){r=null}}
-  if(cur?.textContent!==word)return;
+  if(tok!==lookTok)return;
   if(!r){sc.innerHTML=`<div class="hw"><b>${esc(word)}</b></div><p class="note">Anlam bulunamadı. İnternet bağlantını kontrol edip tekrar basılı tut.</p>`;return}
+  showCard(word,r,ctx,note,false);
+}
+function showCard(word,r,ctx,note,fromSaved){
   const lemma=r.lemma||word,sameRoot=keyOf(lemma)===keyOf(word);
-  const isSaved=wset().has(keyOf(lemma));
+  const isSaved=fromSaved||wset().has(keyOf(lemma));
+  if(fromSaved)openSheet('');
   sc.innerHTML=`<div class="hw"><b>${esc(word)}</b><i>${esc(r.phonetic||'')}</i><button class="say" id="say">Dinle</button></div>
   ${r.form?`<div class="form">${esc(r.form)}</div>`:'<div class="form"></div>'}
   ${r.tr?`<span class="lab">Bu cümlede</span><p class="mean"><mark>${esc(r.tr)}</mark></p>`:''}
@@ -357,8 +540,10 @@ async function lookup(word,ctx){
   ${r.en?`<p class="en">${esc(r.en)}</p>`:''}
   ${(r.examples||[]).slice(0,2).map(x=>`<div class="ex"><p>${hi(x.en,word,lemma)}</p>${x.tr?`<p>${esc(x.tr)}</p>`:''}</div>`).join('')||'<p class="note">Örnek cümle bulunamadı.</p>'}
   ${note?`<p class="note">${esc(note)}</p>`:''}
-  ${r.free&&!note?'<p class="note">Kök anlamı ve çevirili örnekler için Ayarlar’dan Claude Haiku bağlayabilirsin.</p>':''}
-  <div class="acts"><button class="btn" id="bSave">${isSaved?'Kaydedildi':'Kelimeyi kaydet'}</button><button class="btn q" id="bX">Kapat</button></div>`;
+  ${fromSaved?'<p class="note">Kaydettiğin anlam. Güncel anlam için “Yeniden bak”a dokun.</p>':''}
+  ${r.free&&!note&&!fromSaved?'<p class="note">Kök anlamı ve çevirili örnekler için Ayarlar’dan Claude Haiku bağlayabilirsin.</p>':''}
+  <div class="acts"><button class="btn" id="bSave">${isSaved?'Kaydedildi':'Kaydet'}</button>${fromSaved?'<button class="btn q" id="bRe">Yeniden bak</button>':''}<button class="btn q" id="bX">Kapat</button></div>`;
+  $('#bRe')&&($('#bRe').onclick=()=>lookup(word,ctx));
   $('#say').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(e){}};
   $('#bX').onclick=closeSheet;
   $('#bSave').onclick=()=>{
@@ -366,13 +551,14 @@ async function lookup(word,ctx){
       words.unshift({w:word,lemma,tr:r.tr||'',root_tr:r.root_tr||'',form:r.form||'',en:r.en||'',ex:(r.examples||[]).slice(0,2),ctx,src:st.get('last',''),t:Date.now()});
       saveWords();
       reader.querySelectorAll('.w').forEach(s=>{const k=keyOf(s.textContent);if(k===keyOf(word)||k===keyOf(lemma))s.classList.add('sv')});
+      markPhrases();
     }
     $('#bSave').textContent='Kaydedildi';
   };
 }
 function openSheet(html){sc.innerHTML=html;sheet.classList.add('on');scrim.classList.add('on');sheet.scrollTop=0}
-function closeSheet(){sheet.classList.remove('on');scrim.classList.remove('on');cur?.classList.remove('on');cur=null}
-scrim.addEventListener('click',closeSheet);
+function closeSheet(keep){sheet.classList.remove('on');scrim.classList.remove('on');if(keep!==true){lookTok++;clearSel()}}
+scrim.addEventListener('click',()=>{if(Date.now()-selEndAt>600)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
 let ty=null;sheet.addEventListener('touchstart',e=>{ty=sheet.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
 sheet.addEventListener('touchend',e=>{if(ty!=null&&e.changedTouches[0].clientY-ty>80)closeSheet();ty=null});
@@ -380,16 +566,41 @@ sheet.addEventListener('touchend',e=>{if(ty!=null&&e.changedTouches[0].clientY-t
 /* ---------- kelimelerim ---------- */
 function md(){return words.map(s=>`- **${s.w}**${s.lemma&&keyOf(s.lemma)!==keyOf(s.w)?` (${s.lemma})`:''} — ${s.tr}${s.root_tr?`\n  - Kök: ${s.root_tr}`:''}${s.ctx?`\n  - Metin: _${s.ctx}_`:''}${(s.ex||[]).map(x=>`\n  - ${x.en}${x.tr&&x.tr!=='Bu metinden'?` (${x.tr})`:''}`).join('')}`).join('\n')}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-function showWords(){
+function wordItem(s,i,open){
+  const lem=s.lemma&&keyOf(s.lemma)!==keyOf(s.w)?` <span class="note">${esc(s.lemma)}</span>`:'';
+  const ex=(s.ex||[]).map(x=>`<div class="ex"><p>${hi(x.en,s.w,s.lemma)}</p>${x.tr?`<p>${esc(x.tr)}</p>`:''}</div>`).join('');
+  return `<div class="sw${open?' open':''}" data-i="${i}"><div class="hd"><button class="tg" aria-expanded="${!!open}"><b>${esc(s.w)}</b>${lem}<div>${esc(s.tr||s.root_tr||'')}</div></button><button class="x" data-del="${i}">Sil</button></div>
+  <div class="bd">${s.form?`<div class="note" style="margin:0">${esc(s.form)}</div>`:''}${s.root_tr?`<div class="note" style="margin:4px 0 0">Kök: ${esc(s.root_tr)}</div>`:''}${s.en?`<p class="en">${esc(s.en)}</p>`:''}
+  ${ex||'<p class="note">Örnek cümle yok.</p>'}${s.ctx?`<p class="ctx">Okuduğun yerde: ${esc(s.ctx)}</p>`:''}
+  <button class="mini" data-say="${i}">Dinle</button>${aiOn()?`<button class="mini" data-re="${i}">Yeniden getir</button>`:''}</div></div>`;
+}
+const aiOn=()=>(cfg.ai==='claude'&&cfg.claudeKey)||(cfg.ai==='gemini'&&cfg.geminiKey);
+function showWords(openSet=new Set()){
   const lb=st.get('backupAt',0),days=lb?Math.floor((Date.now()-lb)/864e5):null;
-  openSheet(`<h3>Kelimelerim</h3><p class="note" style="margin-top:0">${words.length} kelime. ${words.length?(lb?`Son yedek ${days?days+' gün önce':'bugün'} alındı.`:'Henüz yedek almadın.'):''}</p>
-  ${words.map((s,i)=>`<div class="sw"><div><b>${esc(s.w)}</b>${s.lemma&&keyOf(s.lemma)!==keyOf(s.w)?` <span class="note">${esc(s.lemma)}</span>`:''}<div>${esc(s.tr)}</div>${s.root_tr?`<div class="note" style="margin:2px 0 0">Kök: ${esc(s.root_tr)}</div>`:''}</div><button class="x" data-del="${i}">Sil</button></div>`).join('')||'<p class="note">Okurken bir kelimeye basılı tut ve “Kelimeyi kaydet”e dokun.</p>'}
+  openSheet(`<h3>Kelimelerim${words.length?'<button class="allt" id="bAll">Örnekleri göster</button>':''}</h3><p class="note" style="margin-top:0">${words.length} kelime. ${words.length?(lb?`Son yedek ${days?days+' gün önce':'bugün'} alındı.`:'Henüz yedek almadın.'):''} ${words.length?'Ayrıntı için kelimeye dokun.':''}</p>
+  <div id="wl">${words.map((s,i)=>wordItem(s,i,openSet.has(i))).join('')||'<p class="note">Okurken bir kelimeye basılı tut ve “Kaydet”e dokun.</p>'}</div>
   <div class="row">${words.length?'<button class="btn" id="bBack">Yedeği indir</button><button class="btn q" id="bMd">Listeyi kopyala</button>':''}<button class="btn q" id="bImp">Yedeği yükle</button></div>
   <input type="file" id="fImp" accept=".json,application/json" hidden><p class="note" id="msg"></p>`);
-  sc.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
-    const w=words[+b.dataset.del];if(b.dataset.ok){words.splice(+b.dataset.del,1);saveWords();showWords()}
-    else{b.dataset.ok=1;b.textContent='Silinsin mi?';b.style.color='var(--ink)'}});
-  const m=$('#msg');
+  const wl=$('#wl'),m=$('#msg');
+  const openNow=()=>new Set([...wl.querySelectorAll('.sw.open')].map(x=>+x.dataset.i));
+  const syncAll=()=>{const b=$('#bAll');if(b)b.textContent=wl.querySelectorAll('.sw:not(.open)').length?'Örnekleri göster':'Örnekleri gizle'};
+  syncAll();
+  $('#bAll')&&($('#bAll').onclick=()=>{const any=wl.querySelectorAll('.sw:not(.open)').length;wl.querySelectorAll('.sw').forEach(x=>{x.classList.toggle('open',!!any);x.querySelector('.tg').setAttribute('aria-expanded',!!any)});syncAll()});
+  wl.onclick=async e=>{
+    const t=e.target.closest('.tg');
+    if(t){const it=t.closest('.sw');const o=it.classList.toggle('open');t.setAttribute('aria-expanded',o);syncAll();return}
+    const d=e.target.closest('[data-del]');
+    if(d){if(d.dataset.ok){const o=openNow();words.splice(+d.dataset.del,1);saveWords();showWords(new Set([...o].filter(i=>i<+d.dataset.del).concat([...o].filter(i=>i>+d.dataset.del).map(i=>i-1))))}
+      else{d.dataset.ok=1;d.textContent='Silinsin mi?';d.style.color='var(--ink)'}return}
+    const sy=e.target.closest('[data-say]');
+    if(sy){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(words[+sy.dataset.say].w);u.lang='en-US';u.rate=.9;speechSynthesis.speak(u)}catch(_){}return}
+    const re=e.target.closest('[data-re]');
+    if(re){const i=+re.dataset.re,s=words[i];re.disabled=true;re.textContent='Getiriliyor…';
+      try{const r=await(cfg.ai==='claude'?viaClaude:viaGemini)(s.w,s.ctx||s.w);
+        Object.assign(s,{lemma:r.lemma||s.lemma,tr:r.tr||s.tr,root_tr:r.root_tr||s.root_tr,form:r.form||s.form,en:r.en||s.en,ex:r.examples.length?r.examples:s.ex});
+        saveWords();const o=openNow();o.add(i);showWords(o);
+      }catch(err){re.disabled=false;re.textContent='Yeniden getir';m.textContent=err.message}}
+  };
   $('#bBack')&&($('#bBack').onclick=()=>{download('okuyucu-kelimeler-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify({app:'okuyucu',v:1,words},null,1),'application/json');st.set('backupAt',Date.now());m.textContent='Yedek dosyası indirildi.'});
   $('#bMd')&&($('#bMd').onclick=async()=>{try{await navigator.clipboard.writeText(md());m.textContent='Kopyalandı.'}catch(e){m.textContent='Kopyalanamadı.'}});
   $('#bImp').onclick=()=>$('#fImp').click();
@@ -432,7 +643,7 @@ function showSet(){
   $('#bX').onclick=()=>{document.documentElement.style.setProperty('--fs',cfg.fs+'px');closeSheet()};
   $('#bInst')&&($('#bInst').onclick=async()=>{installEvt.prompt();await installEvt.userChoice;installEvt=null;showSet()});
 }
-$('#bWords').onclick=showWords;$('#bSet').onclick=showSet;
+$('#bWords').onclick=()=>showWords();$('#bHist').onclick=showHist;$('#bSet').onclick=showSet;
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const shared=new URLSearchParams(location.search).get('url')||(new URLSearchParams(location.search).get('text')||'').match(/https?:\/\/\S+/)?.[0];
