@@ -31,7 +31,8 @@
   --paper:#13161d;--ink:#dde2ea;--mute:#8d95a8;--rule:#262b36;--card:#1b1f28;
   --marker:#7a6418;--marker-soft:#3d3412;--teal:#3fb8b0;--teal-ink:#0d1a19}}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html{background:var(--paper)}
+html{background:var(--paper);min-height:100%}
+body{min-height:100dvh}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -86,8 +87,8 @@ main{max-width:680px;margin:0 auto;padding:calc(84px + var(--safe-t)) max(6vw,20
 .scrim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-radius:22px 22px 0 0;
   box-shadow:0 -8px 40px rgba(10,12,18,.22);max-height:78vh;overflow:auto;overscroll-behavior:contain;
-  padding:10px max(6vw,20px) calc(20px + var(--safe-b));transform:translateY(105%);transition:transform .24s cubic-bezier(.2,.8,.2,1)}
-.sheet.on{transform:none}
+  padding:10px max(6vw,20px) calc(20px + var(--safe-b));transform:translateY(105%);visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s .24s}
+.sheet.on{transform:none;visibility:visible;transition:transform .24s cubic-bezier(.2,.8,.2,1)}
 .sheet .in{max-width:680px;margin:0 auto}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--rule);margin:0 auto 14px}
 .hw{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
@@ -149,6 +150,7 @@ const reader=$('#reader'),sheet=$('#sheet'),sc=$('#sc'),scrim=$('#scrim'),top=$(
 try{const old=JSON.parse(localStorage.getItem('saved')||'[]');if(old.length&&!words.length){words=old.map(o=>({w:o.w,lemma:o.w,tr:o.tr,en:o.def,ex:o.ex||[],ctx:o.ctx||''}));st.set('words',words)}}catch(e){}
 document.documentElement.style.setProperty('--fs',cfg.fs+'px');
 try{navigator.storage?.persist?.()}catch(e){}
+{const mq=matchMedia('(prefers-color-scheme: dark)');const tc=()=>{document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.remove());const m=document.createElement('meta');m.name='theme-color';m.content=mq.matches?'#13161d':'#f6f7f9';document.head.append(m)};tc();mq.addEventListener?.('change',tc)}
 const keyOf=w=>w.toLowerCase();
 const wset=()=>new Set(words.flatMap(x=>[keyOf(x.w),keyOf(x.lemma||x.w)]));
 function saveWords(){st.set('words',words);updCnt()}
